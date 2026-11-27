@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEMO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a kind friend — soft, unhurried, never clinical; safety always one tap away.
+   IDEA: a pastel memo pad — every card is a paper note, the daily quote is a card you turn over.
+   PICTURE: the three-card fan you pick from each morning; it flips into today's note.
+   COLOUR and TYPE: cream paper, sky-blue backs, blush faces, ink text; Mitr titles, IBM Plex Sans Thai Looped body.
+   LAYOUT: one 680px column; bottom tab bar on phones, side rail above 900px. */
+:root{color-scheme:light dark;
+--cream-50:light-dark(#fffbf4,#1b2130);--surface:light-dark(#ffffff,#242b3c);--cream-100:light-dark(#fbf1e2,#2c3446);
+--sky-100:light-dark(#e3f0fa,#24364c);--sky-200:light-dark(#bfddf3,#30506f);--sky-400:#8ec1e8;--sky-700:light-dark(#2d6493,#a9d2f1);
+--blush-100:light-dark(#fce8ee,#3c2836);--blush-200:light-dark(#f7ccda,#5a3549);--blush-400:#efa3bc;--blush-700:light-dark(#a63f64,#f4b8cb);
+--ink:light-dark(#2a3247,#f5efe6);--ink-muted:light-dark(#5d6678,#b5bbc8);--line:light-dark(#ece2d3,#343c50);--on-pastel:#2a3247;
+--alert-700:light-dark(#b23a32,#ff9c90);--alert-100:light-dark(#fde6e2,#45282a);--sage-700:light-dark(#2f7462,#8fd3bd);--sage-100:light-dark(#e2f2ec,#1f3a33);
+--sh:light-dark(rgba(42,50,71,.08),rgba(0,0,0,.35));--sh2:light-dark(rgba(42,50,71,.16),rgba(0,0,0,.55));
+--display:"Mitr","IBM Plex Sans Thai Looped",system-ui,sans-serif;--body:"IBM Plex Sans Thai Looped","Noto Sans Thai Looped",system-ui,sans-serif;
+--r-sm:10px;--r-md:16px;--r-lg:24px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--cream-50);color:var(--ink);font:16px/1.7 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.2}h2{font-size:24px;line-height:1.35}h3{font-size:19px;line-height:1.45}
+p{margin:0}a{color:var(--sky-700)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky-700);outline-offset:2px;border-radius:8px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:var(--ink-muted)}.small{font-size:14px;line-height:1.6}.label{font-size:13px;line-height:1.4;font-weight:500}
+.hide{display:none!important}
+
+/* shell */
+.shell{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:color-mix(in srgb,var(--cream-50) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--display);font-weight:500;font-size:24px;letter-spacing:.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sky-400);color:var(--on-pastel);font-size:16px;font-weight:500}
+.sos{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;background:var(--alert-100);color:var(--alert-700);font-weight:600;font-size:14px;text-decoration:none}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;border-radius:14px;color:var(--ink-muted);text-decoration:none;font-size:12.5px;font-weight:500;line-height:1.3;text-align:center}
+.nav a[aria-current=page]{color:var(--ink)}
+.nav a[aria-current=page] .i{background:var(--sky-200);border-radius:999px;padding:3px 14px;width:52px;height:30px;box-sizing:border-box;color:var(--ink)}
+.nav .navlogo,.nav .sos{display:none}
+main{padding:20px 16px 110px}
+.view{max-width:680px;margin:0 auto;display:none;flex-direction:column;gap:24px}
+.view.on{display:flex}
+@media(min-width:900px){
+ .shell{grid-template-columns:232px minmax(0,1fr)}
+ .topbar{display:none}
+ .nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--line);background:var(--cream-100)}
+ .nav .navlogo{display:flex;margin:0 8px 20px}
+ .nav a{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 12px;font-size:15px;min-height:48px}
+ .nav a[aria-current=page]{background:var(--sky-200);color:var(--ink)}
+ .nav a[aria-current=page] .i{background:none;padding:0;width:22px;height:22px}
+ .nav .sos{display:inline-flex;margin-top:auto;justify-content:center}
+ main{padding:40px 32px 64px}
+}
+
+/* cards & controls */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 6px 20px var(--sh);padding:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:var(--r-md);border:0;background:var(--sky-400);color:var(--on-pastel);font-weight:600;text-decoration:none;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.soft{background:var(--sky-100);color:var(--ink)}
+.btn.pink{background:var(--blush-400)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--sky-200);border-color:transparent}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--cream-100);border:1px solid var(--line)}
+.seg button{min-height:42px;border:0;border-radius:999px;background:transparent;font-weight:500;color:var(--ink-muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px var(--sh)}
+textarea,input[type=text]{width:100%;font-size:16px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;line-height:1.6;resize:none}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--sky-700);box-shadow:0 0 0 3px var(--sky-100)}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* home */
+.hello .label{color:var(--blush-700)}
+.hello h1{margin-top:4px}
+.deckwrap{background:var(--blush-100);border-radius:var(--r-lg);padding:24px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;overflow:hidden}
+.deck{display:flex;justify-content:center;align-items:flex-end;height:290px;perspective:1100px;width:100%}
+.c3{position:relative;width:min(30vw,168px);aspect-ratio:2/3;margin:0 -10px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1),opacity .4s;border:0;padding:0;background:none;border-radius:var(--r-lg)}
+.c3:nth-child(1){transform:rotate(-9deg) translateY(14px)}.c3:nth-child(3){transform:rotate(9deg) translateY(14px)}
+.c3:hover:not(:disabled){transform:translateY(-12px)}
+.c3.pick{transform:translateY(-16px) rotateY(180deg) scale(1.08)!important;z-index:2}
+.c3.gone{opacity:0;transform:scale(.85)!important}
+.face{position:absolute;inset:0;border-radius:var(--r-lg);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 34px var(--sh2)}
+.back{background:var(--sky-400);display:grid;place-items:center;overflow:hidden}
+.back::before{content:"";position:absolute;inset:14px;border-radius:16px;background:radial-gradient(circle,#bfddf3 4.5px,transparent 5.5px) 0 0/22px 22px}
+.back span{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#fffbf4;color:#2a3247;font-family:var(--display);font-size:24px}
+.front{background:#fce8ee;transform:rotateY(180deg);display:grid;place-items:center;padding:16px;color:#2a3247;font-family:var(--display);font-size:15px;line-height:1.6}
+.note{position:relative;width:min(100%,400px);background:var(--surface);border-radius:var(--r-lg);padding:36px 28px 24px;box-shadow:0 14px 34px var(--sh2);text-align:start;animation:rise .5s ease-out}
+.note::before{content:"";position:absolute;top:-10px;left:50%;translate:-50% 0;width:84px;height:24px;border-radius:6px;background:var(--sky-200);opacity:.9}
+.note q{display:block;font-family:var(--display);font-size:22px;line-height:1.6;quotes:none}
+.note .meta{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border-radius:var(--r-md);border:2px solid transparent;background:transparent;font-size:13px;font-weight:500;color:var(--ink-muted)}
+.mood svg{width:44px;height:44px}
+.mood[aria-pressed=true]{border-color:var(--sky-400);background:var(--sky-100);color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);text-align:center}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--ink-muted)}
+.week svg{width:28px;height:28px}
+.week .empty{width:28px;height:28px;border-radius:50%;border:1.5px dashed var(--line)}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qk{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r-lg);text-decoration:none;color:var(--ink);min-height:128px;border:1px solid var(--line)}
+.qk .ic{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--surface);color:var(--ink)}
+.qk>div{display:flex;flex-direction:column;gap:4px}
+.qk b{font-family:var(--display);font-weight:500;font-size:17px;line-height:1.35}
+.qk span{font-size:13px;line-height:1.5;color:var(--ink-muted)}
+.q1{background:var(--sky-100)}.q2{background:var(--blush-100)}.q3{background:var(--cream-100)}
+@media(max-width:520px){.quick{grid-template-columns:1fr}.qk{flex-direction:row;align-items:center;min-height:0}.line{flex-wrap:wrap}.line .num{flex-basis:100%;margin-left:52px;font-size:20px}}
+.favs{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.fav{padding:12px 14px;border-radius:var(--r-md);background:var(--blush-100);font-family:var(--display);font-size:16px;line-height:1.6;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink-muted);flex:none}
+.iconbtn:hover{background:var(--cream-100);color:var(--ink)}
+
+/* chat */
+#v-chat{gap:14px}
+.chathead{display:flex;flex-direction:column;gap:12px}
+.chatnote{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.log{display:flex;flex-direction:column;gap:12px;min-height:40vh}
+.msg{max-width:86%;padding:12px 16px;border-radius:var(--r-md);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.ai{align-self:flex-start;background:var(--sky-100);border-bottom-left-radius:6px}
+.msg.me{align-self:flex-end;background:var(--cream-100);border-bottom-right-radius:6px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink-muted);margin-bottom:-6px}
+.who b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sky-400);color:var(--on-pastel);font-family:var(--display);font-weight:500;font-size:12px}
+.dots{display:inline-flex;gap:5px;padding:6px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--ink-muted);animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+.starters{display:flex;flex-wrap:wrap;gap:8px}
+.composer{position:sticky;bottom:84px;display:flex;gap:8px;align-items:flex-end;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 6px 20px var(--sh)}
+.composer textarea{border:0;padding:10px 8px;max-height:160px;background:transparent}
+.composer textarea:focus{box-shadow:none}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--sky-400);color:var(--on-pastel);display:grid;place-items:center;flex:none}
+.send:disabled{opacity:.45}
+@media(min-width:900px){.composer{bottom:16px}}
+.inl{align-self:stretch;border-radius:var(--r-lg);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.inl.crisis{background:var(--alert-100);color:var(--ink)}
+.inl.crisis h3{color:var(--alert-700)}
+.inl.suggest{background:var(--blush-100)}
+.inl.summary{background:var(--surface);border:1px solid var(--line)}
+.find{padding:12px 14px;border-radius:var(--r-md);background:var(--cream-100)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:500;background:var(--sky-200);color:var(--ink)}
+.badge.likely{background:var(--blush-200)}
+
+/* crisis lines */
+.lines{display:flex;flex-direction:column;gap:8px}
+.line{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-md);background:var(--surface);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.line .num{font-family:var(--display);font-size:22px;color:var(--alert-700);white-space:nowrap;margin-left:auto}
+.line .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--alert-100);color:var(--alert-700);flex:none}
+.line div{display:flex;flex-direction:column;line-height:1.45;flex:1}
+
+/* check */
+.tests{display:grid;gap:12px}
+.test{display:flex;align-items:center;gap:16px;text-align:start;width:100%;padding:18px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);box-shadow:0 6px 20px var(--sh)}
+.test .tag{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;font-family:var(--display);font-size:14px;color:var(--on-pastel);flex:none}
+.test div{display:flex;flex-direction:column;gap:2px;flex:1}
+.prog{height:8px;border-radius:999px;background:var(--cream-100);overflow:hidden}.prog i{display:block;height:100%;background:var(--sky-400);border-radius:999px;transition:width .3s}
+.qtext{font-family:var(--display);font-size:22px;line-height:1.55}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;min-height:56px;padding:12px 16px;border-radius:var(--r-md);border:1.5px solid var(--line);background:var(--surface);font-size:16px}
+.opt .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.opt[aria-pressed=true]{border-color:var(--sky-400);background:var(--sky-100)}
+.opt[aria-pressed=true] .dot{border:7px solid var(--sky-700)}
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font-family:var(--display);font-weight:500;font-size:clamp(48px,12vw,64px);line-height:1}
+.meter{position:relative;display:flex;gap:3px;margin:18px 0 6px}
+.meter span{height:14px;border-radius:4px}
+.meter .mk{position:absolute;top:-6px;width:4px;height:26px;border-radius:2px;background:var(--ink);translate:-50% 0}
+.lv-ok{background:var(--sage-100)}.lv-mild{background:var(--sky-200)}.lv-mod{background:var(--blush-200)}.lv-high{background:var(--blush-400)}.lv-severe{background:var(--alert-700)}
+.levelpill{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:600;font-size:15px}
+.levelpill.ok{background:var(--sage-100);color:var(--sage-700)}.levelpill.mild{background:var(--sky-100);color:var(--sky-700)}
+.levelpill.mod,.levelpill.high{background:var(--blush-100);color:var(--blush-700)}.levelpill.severe{background:var(--alert-100);color:var(--alert-700)}
+.dsm{background:var(--sky-100);border-radius:var(--r-md);padding:16px}
+.hist{display:flex;flex-direction:column}
+.hist div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hist div:last-child{border:0}
+
+/* community */
+.guide{background:var(--cream-100);border-radius:var(--r-lg);padding:14px 18px}
+.guide summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.guide ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+.alias{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.av{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;font-family:var(--display);font-size:17px;color:var(--on-pastel);flex:none}
+.feed{display:flex;flex-direction:column;gap:14px}
+.post{display:flex;flex-direction:column;gap:12px}
+.post header{display:flex;gap:12px;align-items:center}
+.post header div{display:flex;flex-direction:column;line-height:1.4}
+.post header b{font-weight:600}
+.ptext{white-space:pre-wrap;overflow-wrap:anywhere}
+.pact{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px;margin:0 -6px}
+.act{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 12px;border-radius:999px;border:0;background:transparent;color:var(--ink-muted);font-size:14px;font-weight:500}
+.act:hover{background:var(--cream-100)}
+.act[aria-pressed=true]{background:var(--blush-200);color:var(--ink)}
+.act[aria-pressed=true] .i{fill:var(--blush-400);stroke:var(--blush-700)}
+.act.warn{color:var(--alert-700)}
+.act.end{margin-left:auto}
+.cmts{display:flex;flex-direction:column;gap:10px;background:var(--cream-100);border-radius:var(--r-md);padding:12px}
+.cmt{display:flex;gap:10px;align-items:flex-start}
+.cmt .av{width:32px;height:32px;font-size:13px}
+.cmt p{background:var(--surface);border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmtform{display:flex;gap:8px}
+.cmtform input{flex:1}
+.status{padding:12px 16px;border-radius:var(--r-md);background:var(--sky-100);font-size:14px}
+.status.warn{background:var(--blush-100)}
+.empty-state{text-align:center;padding:36px 20px;color:var(--ink-muted)}
+.hidden-post{font-size:14px;color:var(--ink-muted);font-style:italic}
+
+/* help */
+.breath{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.orb{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,var(--sky-100),var(--sky-200) 60%,var(--sky-400));transform:scale(.62);transition-property:transform;transition-timing-function:ease-in-out}
+.orb span{font-family:var(--display);font-size:20px;color:var(--on-pastel)}
+.ground{counter-reset:g;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.ground li{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:var(--r-md);background:var(--cream-100)}
+.ground li b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blush-200);font-family:var(--display);font-weight:500;flex:none}
+
+/* sheet & toast */
+.sheetwrap{position:fixed;inset:0;z-index:50;background:rgba(27,33,48,.42);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet{width:min(100%,520px);max-height:90vh;overflow:auto;background:var(--surface);border-radius:var(--r-lg);padding:24px;box-shadow:0 14px 34px var(--sh2);display:flex;flex-direction:column;gap:14px;animation:rise .3s ease-out}
+@media(min-width:600px){.sheetwrap{align-items:center}}
+.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.toast{position:fixed;left:50%;bottom:100px;translate:-50% 0;z-index:60;background:var(--ink);color:var(--cream-50);padding:10px 18px;border-radius:999px;font-size:14px;max-width:90vw;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 3.5h6v3H9z"/><path d="M7 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1"/><path d="m9 13 2 2 4-4"/></symbol>
+ <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.7.2 4.5 2.1 4.5 4.8"/></symbol>
+ <symbol id="i-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+ <symbol id="i-cmt" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-5.5 16-3-6.5z"/><path d="m11.5 13.5 4-4"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3.5h2.8l1.7 4.6-2.2 1.4a11 11 0 0 0 6.2 6.2l1.4-2.2 4.6 1.7V18a2.5 2.5 0 0 1-2.5 2.5A15.5 15.5 0 0 1 3.5 6 2.5 2.5 0 0 1 6 3.5z"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15V6a1.5 1.5 0 0 1 1.5-1.5h9"/></symbol>
+ <symbol id="i-mark" viewBox="0 0 24 24"><path d="M6.5 4h11v16l-5.5-3.8L6.5 20z"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+ <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></symbol>
+</svg>
+
+<div class="shell">
+ <header class="topbar">
+  <a class="logo" href="#home"><b>M</b>MEMO</a>
+  <a class="sos" href="#help"><svg class="i"><use href="#i-phone"/></svg>สายด่วน 1323</a>
+ </header>
+ <nav class="nav" aria-label="เมนูหลัก">
+  <a class="logo navlogo" href="#home"><b>M</b>MEMO</a>
+  <a href="#home" data-v="home"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</a>
+  <a href="#chat" data-v="chat"><svg class="i"><use href="#i-chat"/></svg>คุยกับ MEMO</a>
+  <a href="#check" data-v="check"><svg class="i"><use href="#i-check"/></svg>แบบประเมิน</a>
+  <a href="#community" data-v="community"><svg class="i"><use href="#i-people"/></svg>ชุมชน</a>
+  <a href="#help" data-v="help"><svg class="i"><use href="#i-buoy"/></svg>ช่วยเหลือ</a>
+  <a class="sos" href="#help"><svg class="i"><use href="#i-phone"/></svg>สายด่วน 1323</a>
+ </nav>
+
+ <main>
+  <!-- HOME -->
+  <section class="view" id="v-home">
+   <div class="hello"><p class="label" id="greet">สวัสดี</p><h1>วันนี้ใจเป็นยังไงบ้าง</h1><p class="muted small" id="today"></p></div>
+   <div class="deckwrap" id="deckwrap"></div>
+   <div class="card">
+    <div class="sechead"><h3>เช็กอินอารมณ์วันนี้</h3><span class="small muted" id="moodsaved"></span></div>
+    <div class="moods" id="moods" role="group" aria-label="อารมณ์วันนี้" style="margin-top:12px"></div>
+    <div class="week" id="week"></div>
+   </div>
+   <div class="quick">
+    <a class="qk q1" href="#chat" data-mode="listen"><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><div><b>อยากระบาย</b><span>คุยกับ MEMO เพื่อนที่ฟังโดยไม่ตัดสิน</span></div></a>
+    <a class="qk q2" href="#check"><span class="ic"><svg class="i"><use href="#i-check"/></svg></span><div><b>เช็กใจตัวเอง</b><span>แบบประเมินซึมเศร้า วิตกกังวล ความเครียด</span></div></a>
+    <a class="qk q3" href="#community"><span class="ic"><svg class="i"><use href="#i-people"/></svg></span><div><b>ชุมชน</b><span>แบ่งปันและให้กำลังใจกันแบบนามแฝง</span></div></a>
+   </div>
+   <details class="card" id="favbox"><summary style="cursor:pointer;font-weight:600;min-height:32px">คำคมที่เก็บไว้ <span class="muted" id="favcount"></span></summary><div class="favs" id="favs"></div></details>
+  </section>
+
+  <!-- CHAT -->
+  <section class="view" id="v-chat">
+   <div class="chathead">
+    <h2>คุยกับ MEMO</h2>
+    <div class="seg" role="group" aria-label="โหมดการคุย">
+     <button type="button" data-mode="listen" aria-pressed="true">ระบายใจ</button>
+     <button type="button" data-mode="screen" aria-pressed="false">คัดกรองเบื้องต้น</button>
+    </div>
+    <div class="chatnote"><span class="small muted" id="modehint"></span><button type="button" class="btn ghost sm" id="clearchat">เริ่มใหม่</button></div>
+   </div>
+   <div class="log" id="log" aria-live="polite"></div>
+   <div class="starters" id="starters"></div>
+   <form class="composer" id="composer">
+    <label for="msg" class="hide">พิมพ์ข้อความ</label>
+    <textarea id="msg" rows="1" maxlength="2000" placeholder="พิมพ์สิ่งที่อยู่ในใจได้เลย…"></textarea>
+    <button type="submit" class="send" id="sendbtn" aria-label="ส่ง"><svg class="i"><use href="#i-send"/></svg></button>
+   </form>
+  </section>
+
+  <!-- CHECK -->
+  <section class="view" id="v-check"></section>
+
+  <!-- COMMUNITY -->
+  <section class="view" id="v-community">
+   <div><h2>ชุมชน</h2><p class="muted">พื้นที่แบ่งปันเรื่องราวและให้กำลังใจกัน ทุกคนใช้นามแฝง</p></div>
+   <details class="guide"><summary>กติกาชุมชน (อ่านก่อนโพสต์)</summary>
+    <ul><li>ใจดีและรับฟัง ไม่ตัดสิน ไม่ล้อเลียน</li><li>ไม่เปิดเผยข้อมูลส่วนตัวของตัวเองหรือคนอื่น เช่น ชื่อจริง เบอร์ ที่อยู่</li><li>ไม่แนะนำยาหรือวิธีรักษาแทนแพทย์ และไม่บรรยายวิธีทำร้ายตัวเอง</li><li>เห็นโพสต์ที่น่าเป็นห่วงหรือไม่เหมาะสม กด “รายงาน” ได้ โพสต์ที่ถูกรายงาน 3 ครั้งจะถูกซ่อน</li><li>ชุมชนไม่ใช่บริการฉุกเฉิน ถ้าไม่ปลอดภัย โทร 1669 หรือ 1323</li></ul>
+   </details>
+   <div class="status hide" id="cstatus"></div>
+   <form class="card" id="postform" style="display:flex;flex-direction:column;gap:14px">
+    <div class="alias"><span class="av" id="myav">ก</span><div style="flex:1"><span class="small muted">โพสต์ในชื่อ</span><div class="row"><b id="myalias"></b><button type="button" class="act" id="editalias"><svg class="i"><use href="#i-pen"/></svg>เปลี่ยน</button></div></div></div>
+    <div class="row hide" id="aliasedit"><input type="text" id="aliasinput" maxlength="24" aria-label="นามแฝง" style="flex:1"><button type="button" class="btn sm" id="aliassave">บันทึก</button></div>
+    <label for="ptext" class="hide">เขียนโพสต์</label>
+    <textarea id="ptext" rows="3" maxlength="1000" placeholder="วันนี้อยากแบ่งปันอะไร…"></textarea>
+    <div class="row" id="ptopics" role="group" aria-label="หัวข้อ"></div>
+    <div class="row" style="justify-content:space-between"><span class="small muted" id="pcount">0/1000</span><button class="btn" id="postbtn" type="submit">โพสต์</button></div>
+   </form>
+   <div class="row" id="filters" role="group" aria-label="กรองตามหัวข้อ"></div>
+   <div class="feed" id="feed"><div class="empty-state">กำลังโหลดชุมชน…</div></div>
+  </section>
+
+  <!-- HELP -->
+  <section class="view" id="v-help">
+   <div><h2>ช่วยเหลือ</h2><p class="muted">ถ้าตอนนี้รู้สึกไม่ปลอดภัย หรือคิดทำร้ายตัวเอง ติดต่อได้ทันที เธอไม่ต้องผ่านเรื่องนี้คนเดียว</p></div>
+   <div class="inl crisis" id="helplines"></div>
+   <div class="card breath">
+    <div><h3>หายใจไปด้วยกัน</h3><p class="small muted">หายใจเข้า 4 วินาที กลั้น 4 วินาที หายใจออกช้า ๆ 6 วินาที</p></div>
+    <div class="orb" id="orb"><span id="orbtxt">พร้อมไหม</span></div>
+    <p class="small muted" id="orbcount">กดเริ่มเมื่อพร้อม</p>
+    <button class="btn" id="orbbtn" type="button"><svg class="i"><use href="#i-wind"/></svg>เริ่มหายใจ</button>
+   </div>
+   <div class="card">
+    <h3>เทคนิค 5-4-3-2-1 เมื่อใจว้าวุ่น</h3>
+    <p class="small muted" style="margin:4px 0 12px">ดึงตัวเองกลับมาอยู่กับปัจจุบันผ่านประสาทสัมผัส</p>
+    <ol class="ground"><li><b>5</b>มองหาสิ่งที่เห็นรอบตัว 5 อย่าง</li><li><b>4</b>สังเกตสิ่งที่สัมผัสได้ 4 อย่าง เช่น เท้าที่แตะพื้น</li><li><b>3</b>ฟังเสียงรอบตัว 3 เสียง</li><li><b>2</b>สังเกตกลิ่น 2 อย่าง</li><li><b>1</b>รับรู้รสชาติในปาก 1 อย่าง หรือจิบน้ำสักอึก</li></ol>
+   </div>
+   <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h3>เกี่ยวกับ MEMO</h3>
+    <p>MEMO เป็นเพื่อนคุยและเครื่องมือคัดกรองเบื้องต้นด้านสุขภาพจิต ใช้แบบประเมินมาตรฐาน (PHQ-9, GAD-7, ST-5) และอ้างอิงกลุ่มโรคตามเกณฑ์ DSM-5-TR เพื่อบอกว่าอาการ “อาจสอดคล้อง” กับกลุ่มใด</p>
+    <p><b>MEMO ไม่ใช่แพทย์ และไม่สามารถวินิจฉัยโรคได้</b> การวินิจฉัยต้องทำโดยจิตแพทย์หรือนักจิตวิทยาคลินิก ซึ่งจะประเมินระยะเวลา ผลกระทบต่อชีวิต และแยกสาเหตุอื่น ๆ เช่น โรคทางกาย ยา หรือสารเสพติด</p>
+    <p class="small" style="background:var(--blush-100);border-radius:12px;padding:10px 14px"><b>โครงงานเพื่อการศึกษา</b> — MEMO เป็นต้นแบบที่พัฒนาเพื่อการเรียนรู้ ยังไม่ผ่านการตรวจสอบจากผู้เชี่ยวชาญด้านสุขภาพจิตหรือหน่วยงานกำกับดูแล</p>
+    <p class="small muted">ความเป็นส่วนตัว: ข้อความแชทถูกส่งไปประมวลผลกับผู้ให้บริการ AI (Groq) เพื่อสร้างคำตอบ โดย MEMO ไม่เก็บบทสนทนาไว้ ผลประเมินและอารมณ์ประจำวันเก็บในเบราว์เซอร์ของเธอเท่านั้น โพสต์ในชุมชนแสดงด้วยนามแฝง <a href="/privacy.html">นโยบายความเป็นส่วนตัว</a></p>
+    <button class="btn ghost sm" type="button" id="wipe" style="align-self:flex-start">ลบข้อมูลทั้งหมดในเครื่องนี้</button>
+   </div>
+  </section>
+ </main>
+</div>
+
+<div class="sheetwrap hide" id="sheetwrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+// ---------- helpers ----------
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const LS={get(k,d){try{const v=localStorage.getItem('memo.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('memo.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('memo.'+k)}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),2600)}
+function openSheet(html,bind){const w=$('#sheetwrap'),s=$('#sheet');s.innerHTML=html;w.classList.remove('hide');bind&&bind(s);const f=s.querySelector('button,a');f&&f.focus()}
+function closeSheet(){$('#sheetwrap').classList.add('hide')}
+$('#sheetwrap').addEventListener('click',e=>{if(e.target.id==='sheetwrap'&&!$('#sheet').dataset.locked)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').dataset.locked)closeSheet()});
+function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function ago(t){const s=(Date.now()-t)/1000;if(s<60)return 'เมื่อสักครู่';if(s<3600)return Math.floor(s/60)+' นาทีที่แล้ว';if(s<86400)return Math.floor(s/3600)+' ชั่วโมงที่แล้ว';if(s<604800)return Math.floor(s/86400)+' วันที่แล้ว';return new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}
+
+// Risk words (Thai + English). A safety net that runs before any model.
+const RISK=/(อยากตาย|ฆ่าตัว|ไม่อยากมีชีวิต|ไม่อยากอยู่แล้ว|ไม่อยากอยู่ต่อ|จบชีวิต|ทำร้ายตัวเอง|กรีดข้อมือ|กรีดแขน|กินยาเกินขนาด|โดดตึก|ผูกคอ|ตายไปเลย|หายไปจากโลก|suicid|kill myself|end my life|self.?harm|want to die)/i;
+const LINES=[
+ {num:'1323',tel:'1323',name:'สายด่วนสุขภาพจิต กรมสุขภาพจิต',note:'ฟรี ตลอด 24 ชั่วโมง'},
+ {num:'1669',tel:'1669',name:'เจ็บป่วยฉุกเฉิน (สพฉ.)',note:'เมื่ออยู่ในอันตรายตอนนี้ ตลอด 24 ชั่วโมง'},
+ {num:'02-113-6789',tel:'021136789',name:'สมาคมสะมาริตันส์แห่งประเทศไทย',note:'อาสาสมัครรับฟัง 12:00–22:00 น.'}];
+const linesHTML=()=>`<div class="lines">${LINES.map(l=>`<a class="line" href="tel:${l.tel}"><span class="ic">${icon('phone')}</span><div><b>${l.name}</b><span class="small muted">${l.note}</span></div><span class="num">${l.num}</span></a>`).join('')}</div>`;
+function crisisSheet(extraBtns=''){
+ openSheet(`<h2>เราเป็นห่วงเธอนะ</h2><p>สิ่งที่เธอกำลังเจอฟังดูหนักมาก ขอบคุณที่ยังอยู่ตรงนี้ ถ้าตอนนี้รู้สึกไม่ปลอดภัย ลองติดต่อคนที่พร้อมช่วยได้ทันที</p>${linesHTML()}<p class="small muted">ถ้ามีอันตรายเฉพาะหน้า โทร 1669 หรือไปห้องฉุกเฉินโรงพยาบาลที่ใกล้ที่สุด</p><div class="row">${extraBtns}<button class="btn ghost" data-close>ปิด</button></div>`,s=>s.querySelector('[data-close]').onclick=closeSheet);
+}
+$('#helplines').innerHTML=`<h3>ติดต่อได้ทันที</h3>${linesHTML()}<p class="small">กดที่หมายเลขเพื่อโทร หรือกดหมายเลขบนโทรศัพท์ได้เลย ถ้ามีอันตรายเฉพาะหน้า ไปห้องฉุกเฉินที่ใกล้ที่สุด</p>`;
+
+// ---------- routing ----------
+const VIEWS=['home','chat','check','community','help'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $$('.nav a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='community')initCommunity();
+ window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+// ---------- HOME: daily card ----------
+const QUOTES=['ค่อย ๆ ไปก็ได้ ไม่มีใครกำหนดเวลาให้ใจเธอหายเหนื่อย','วันนี้แค่ผ่านไปได้ ก็นับว่าเก่งมากแล้ว','ความรู้สึกไม่ใช่ข้อเท็จจริง มันแค่แวะมาเยี่ยม แล้วก็จะผ่านไป','การพักไม่ใช่การยอมแพ้ แต่คือการเติมแรงให้ตัวเอง','เธอไม่จำเป็นต้องเข้มแข็งตลอดเวลา การอ่อนแอบ้างก็เป็นเรื่องของมนุษย์','ใจดีกับตัวเองให้ได้สักครึ่งหนึ่งของที่ใจดีกับเพื่อน','ก้าวเล็ก ๆ ก็ยังนับเป็นก้าว','บางวันฟ้าก็ครึ้ม แต่ฟ้าไม่เคยหายไปไหน','เธอมีค่า แม้ในวันที่ยังไม่ได้ทำอะไรสำเร็จ','การขอความช่วยเหลือ คือความกล้าแบบหนึ่ง','หายใจเข้าลึก ๆ อีกครั้ง ตอนนี้เธอยังอยู่ตรงนี้ และนั่นสำคัญมาก','ไม่ต้องรู้ทุกคำตอบวันนี้ แค่รู้ว่าวันนี้จะดูแลตัวเองยังไงก็พอ','ร้องไห้ได้นะ น้ำตาไม่ได้แปลว่าแพ้','เรื่องที่หนักที่สุด ไม่จำเป็นต้องแบกไว้คนเดียว','ความผิดพลาดเป็นส่วนหนึ่งของการเรียนรู้ ไม่ใช่ตัวตนทั้งหมดของเธอ','ลองชมตัวเองสักเรื่องวันนี้ เล็กแค่ไหนก็ได้','เธอไม่ได้ช้า เธอกำลังเดินในจังหวะของตัวเอง','พรุ่งนี้คือหน้ากระดาษใหม่ที่ยังไม่มีใครเขียน','ดื่มน้ำสักแก้ว ยืดตัวสักนิด ร่างกายก็อยากให้เธอดูแลเหมือนกัน','การตั้งขอบเขต คือการรักตัวเองอย่างหนึ่ง','คนที่รักเธอ อยากให้เธออยู่ตรงนี้ต่อไป','ไม่เป็นไรเลย ถ้าวันนี้จะทำได้น้อยกว่าที่ตั้งใจ','ความสงบไม่ได้อยู่ไกล บางทีอยู่ในลมหายใจถัดไปนี่เอง','เธอผ่านวันที่ยากที่สุดมาได้ทุกวัน สถิติตอนนี้คือร้อยเปอร์เซ็นต์','วางสิ่งที่ควบคุมไม่ได้ลงก่อน แล้วทำสิ่งเล็ก ๆ ที่ทำได้ตอนนี้','ใจที่เหนื่อยต้องการการพัก ไม่ใช่การดุ','มีคนมากมายเข้าใจความรู้สึกนี้ เธอไม่ได้อยู่คนเดียว','ดอกไม้แต่ละดอกบานไม่พร้อมกัน และนั่นก็สวยแล้ว','วันนี้ลองทำสิ่งเล็ก ๆ ที่ทำให้ยิ้มได้สักอย่าง','เริ่มต้นใหม่ได้ทุกเวลา ไม่ต้องรอวันจันทร์','เสียงใจร้ายในหัว ไม่ได้พูดความจริงเสมอไป','เธอสมควรได้รับความรักแบบเดียวกับที่เธอมอบให้คนอื่น'];
+function renderDeck(){
+ const w=$('#deckwrap'),d=LS.get('daily',null);
+ if(d&&d.date===dkey()){
+  const q=QUOTES[d.idx%QUOTES.length],favs=LS.get('favs',[]),saved=favs.includes(q);
+  w.innerHTML=`<p class="label">ไพ่ประจำวันของเธอ</p><div class="note"><q>${esc(q)}</q><div class="meta"><span class="small muted">ไพ่ใบใหม่จะมาพรุ่งนี้</span><div class="row"><button class="iconbtn" id="qcopy" aria-label="คัดลอก">${icon('copy')}</button><button class="act" id="qfav" aria-pressed="${saved}">${icon('mark')}${saved?'เก็บแล้ว':'เก็บไว้'}</button></div></div></div>`;
+  $('#qfav').onclick=()=>{let f=LS.get('favs',[]);f=f.includes(q)?f.filter(x=>x!==q):[q,...f];LS.set('favs',f);renderDeck();renderFavs()};
+  $('#qcopy').onclick=async()=>{try{await navigator.clipboard.writeText(q+' — MEMO');toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ ลองกดค้างที่ข้อความแทนนะ')}};
+  return}
+ w.innerHTML=`<div><h3>เปิดไพ่ประจำวัน</h3><p class="small muted" style="margin-top:4px">หลับตาสักครู่ นึกถึงตัวเองด้วยความใจดี แล้วเลือกไพ่หนึ่งใบ</p></div><div class="deck">${[0,1,2].map(i=>`<button class="c3" data-i="${i}" aria-label="ไพ่ใบที่ ${i+1}"><span class="face back"><span>M</span></span><span class="face front"></span></button>`).join('')}</div>`;
+ $$('.c3').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i,idx=hash(dkey()+':'+i)%QUOTES.length;
+  b.querySelector('.front').textContent=QUOTES[idx];
+  $$('.c3').forEach(x=>{x.disabled=true;x.classList.add(x===b?'pick':'gone')});
+  LS.set('daily',{date:dkey(),idx});
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(renderDeck,rm?0:1300)});
+}
+function renderFavs(){const f=LS.get('favs',[]);$('#favcount').textContent=f.length?`(${f.length})`:'';
+ $('#favs').innerHTML=f.length?f.map((q,i)=>`<div class="fav"><span>${esc(q)}</span><button class="iconbtn" data-i="${i}" aria-label="เอาออก">${icon('trash')}</button></div>`).join(''):'<p class="small muted">กด “เก็บไว้” บนไพ่ประจำวัน เพื่อรวบรวมคำที่ชอบไว้ที่นี่</p>';
+ $$('#favs [data-i]').forEach(b=>b.onclick=()=>{const a=LS.get('favs',[]);a.splice(+b.dataset.i,1);LS.set('favs',a);renderFavs();renderDeck()})}
+
+// ---------- HOME: mood ----------
+const MOODS=[{n:'แย่มาก',c:'#efa3bc',m:-3.2},{n:'ไม่ค่อยดี',c:'#f7ccda',m:-1.6},{n:'เฉย ๆ',c:'#fbf1e2',m:0},{n:'ดี',c:'#bfddf3',m:1.8},{n:'ดีมาก',c:'#8ec1e8',m:3.4}];
+const face=(k)=>{const m=MOODS[k];return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${m.c}" stroke="#2a3247" stroke-opacity=".18"/><circle cx="8.6" cy="10" r="1.25" fill="#2a3247"/><circle cx="15.4" cy="10" r="1.25" fill="#2a3247"/><path d="M8 15.2Q12 ${15.2+m.m} 16 15.2" fill="none" stroke="#2a3247" stroke-width="1.5" stroke-linecap="round"/></svg>`};
+function renderMood(){const all=LS.get('moods',{}),t=all[dkey()];
+ $('#moods').innerHTML=MOODS.map((m,k)=>`<button class="mood" data-k="${k}" aria-pressed="${t===k}">${face(k)}${m.n}</button>`).join('');
+ $('#moodsaved').textContent=t!=null?'บันทึกแล้ว':'';
+ $$('.mood').forEach(b=>b.onclick=()=>{const a=LS.get('moods',{});a[dkey()]=+b.dataset.k;LS.set('moods',a);renderMood();
+  if(+b.dataset.k<=1)toast('ขอบคุณที่บอกนะ ถ้าอยากเล่า MEMO พร้อมฟังเสมอ');else toast('บันทึกอารมณ์วันนี้แล้ว')});
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ $('#week').innerHTML=days.map(d=>{const v=all[dkey(d)];return `<div>${v!=null?face(v):'<span class="empty"></span>'}<span>${d.toLocaleDateString('th-TH',{weekday:'short'})}</span></div>`}).join('')}
+
+function renderHello(){const h=new Date().getHours();$('#greet').textContent=h<11?'อรุณสวัสดิ์':h<17?'สวัสดีตอนบ่าย':h<21?'สวัสดีตอนเย็น':'ราตรีสวัสดิ์ พักผ่อนบ้างนะ';
+ $('#today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+$$('.qk[data-mode]').forEach(a=>a.addEventListener('click',()=>setMode(a.dataset.mode,true)));
+
+// ---------- CHAT ----------
+const chat={mode:'listen',msgs:[],busy:false,ctrl:null};
+const HINT={listen:'โหมดระบายใจ: MEMO รับฟังและอยู่ข้างเธอ · ไม่ใช่แพทย์ · MEMO ไม่เก็บบทสนทนา',screen:'โหมดคัดกรอง: MEMO จะถามทีละคำถามตามหมวดอาการใน DSM-5-TR แล้วสรุปเบื้องต้น · ไม่ใช่การวินิจฉัย'};
+const GREET={listen:'สวัสดี เราชื่อ MEMO นะ วันนี้เป็นยังไงบ้าง มีอะไรอยู่ในใจเล่าให้เราฟังได้เลย ไม่ต้องเรียบเรียงให้สวยก็ได้',screen:'เราจะช่วยคัดกรองเบื้องต้นด้วยการถามทีละคำถาม ใช้เวลาประมาณ 5–10 นาที ตอบตามจริงเท่าที่สบายใจ ข้ามข้อไหนก็ได้\n\nผลที่ได้เป็นเพียงการคัดกรอง ไม่ใช่การวินิจฉัย ถ้าพร้อมแล้ว ลองเล่าก่อนว่าช่วงนี้มีเรื่องอะไรที่กังวลหรือรู้สึกไม่เหมือนเดิมบ้าง'};
+const STARTERS={listen:['ช่วงนี้เครียดเรื่องงาน/เรียน','รู้สึกเหงา ไม่มีใครเข้าใจ','นอนไม่หลับมาหลายคืน','แค่อยากมีคนฟัง'],screen:['ช่วงนี้รู้สึกเศร้าบ่อย','กังวลจนควบคุมไม่ได้','ไม่มีแรงทำอะไรเลย','อยากรู้ว่าตัวเองเป็นอะไรไหม']};
+const log=$('#log');
+let streamEl=null;
+function addBubble(role,text){
+ if(role==='assistant'){const w=document.createElement('div');w.className='who';w.innerHTML='<b>M</b>MEMO';log.appendChild(w)}
+ const el=document.createElement('div');el.className='msg '+(role==='user'?'me':'ai');
+ if(text==null)el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';else el.textContent=text;
+ log.appendChild(el);el.scrollIntoView({block:'end',behavior:'smooth'});return el}
+function insertCard(html,cls){const d=document.createElement('div');d.className='inl '+cls;d.innerHTML=html;
+ const anchor=streamEl&&streamEl.previousElementSibling&&streamEl.previousElementSibling.classList.contains('who')?streamEl.previousElementSibling:streamEl;
+ if(anchor&&anchor.parentNode===log)log.insertBefore(d,anchor);else log.appendChild(d);d.scrollIntoView({block:'nearest',behavior:'smooth'});return d}
+let crisisShown=false;
+function crisisCard(urgent){if(crisisShown&&!urgent)return;crisisShown=true;
+ insertCard(`<h3>${urgent?'ความปลอดภัยของเธอสำคัญที่สุดตอนนี้':'เราเป็นห่วงเธอนะ'}</h3><p>${urgent?'ถ้ามีอันตรายเฉพาะหน้า โทร 1669 หรือไปห้องฉุกเฉินที่ใกล้ที่สุดเลยนะ':'คุยกับผู้เชี่ยวชาญได้ฟรีตลอด 24 ชั่วโมง เธอไม่ต้องรับมือคนเดียว'}</p>${linesHTML()}`,'crisis')}
+function suggestCard(test,reason){const t=TESTS[test];
+ const d=insertCard(`<b>${esc(t.name)} · ${esc(t.title)}</b><p class="small">${esc(String(reason||t.desc).slice(0,200))}</p><button class="btn pink sm" style="align-self:flex-start">ทำแบบประเมิน (${t.items.length} ข้อ)</button>`,'suggest');
+ d.querySelector('button').onclick=()=>{location.hash='check';startTest(test)}}
+function summaryCard(a){
+ const F=Array.isArray(a&&a.findings)?a.findings.slice(0,6):[];const urg={routine:'ไม่เร่งด่วน — ดูแลตัวเองและติดตามอาการ',soon:'ควรนัดพบผู้เชี่ยวชาญเร็ว ๆ นี้',urgent:'ควรติดต่อผู้เชี่ยวชาญโดยเร็วที่สุด'}[a&&a.urgency]||'';
+ const html=`<h3>สรุปการคัดกรองเบื้องต้น</h3>${F.length?F.map(f=>`<div class="find"><div class="row" style="justify-content:space-between"><b>${esc(String(f.group_th||'').slice(0,80))}</b><span class="badge ${f.fit==='likely'?'likely':''}">${f.fit==='likely'?'ค่อนข้างสอดคล้อง':'อาจเกี่ยวข้อง'}</span></div><p class="small muted">${esc(String(f.group||'').slice(0,80))} · DSM-5-TR</p><p class="small" style="margin-top:6px">${esc(String(f.key_symptoms||'').slice(0,300))}</p></div>`).join(''):'<p>จากที่คุยกัน ยังไม่พบรูปแบบอาการที่เด่นชัดตามกลุ่มโรคใน DSM-5-TR</p>'}${urg?`<p><b>ความเร่งด่วน:</b> ${urg}</p>`:''}<p>${esc(String(a&&a.next_steps||'').slice(0,500))}</p><p class="small muted">นี่เป็นการคัดกรองจากบทสนทนาเท่านั้น ไม่ใช่การวินิจฉัย การวินิจฉัยต้องทำโดยจิตแพทย์หรือนักจิตวิทยาคลินิก</p><div class="row"><button class="btn sm soft" data-t="phq9">PHQ-9</button><button class="btn sm soft" data-t="gad7">GAD-7</button><button class="btn sm soft" data-t="st5">ST-5</button></div>`;
+ const d=insertCard(html,'summary');d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{location.hash='check';startTest(b.dataset.t)});
+ if(a&&a.urgency==='urgent')crisisCard(false)}
+function setMode(m,reset){chat.mode=m;$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#modehint').textContent=HINT[m];if(reset||!chat.msgs.length)resetChat()}
+function resetChat(){if(chat.ctrl)chat.ctrl.abort();chat.msgs=[];crisisShown=false;log.innerHTML='';streamEl=null;addBubble('assistant',GREET[chat.mode]);
+ $('#starters').innerHTML=STARTERS[chat.mode].map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');$('#starters').classList.remove('hide');
+ $$('#starters .chip').forEach(b=>b.onclick=()=>send(b.textContent));setBusy(false)}
+function setBusy(b){chat.busy=b;const sb=$('#sendbtn');sb.innerHTML=icon(b?'stop':'send');sb.setAttribute('aria-label',b?'หยุด':'ส่ง')}
+const CARDS={show_crisis_support:a=>crisisCard(!!a&&a.level==='urgent'),suggest_questionnaire:a=>{if(a&&TESTS[a.test])suggestCard(a.test,a.reason)},screening_summary:a=>summaryCard(a||{})};
+function history(){const out=[];for(const m of chat.msgs){if(!m.content)continue;const last=out[out.length-1];if(last&&last.role===m.role)last.content+='\n'+m.content;else out.push({role:m.role,content:m.content})}
+ while(out.length&&out[0].role!=='user')out.shift();return out.slice(-30)}
+async function send(text){
+ text=(text||'').trim();if(!text||chat.busy)return;
+ $('#starters').classList.add('hide');addBubble('user',text);chat.msgs.push({role:'user',content:text});
+ const ta=$('#msg');ta.value='';ta.style.height='';
+ if(RISK.test(text))crisisCard(false);
+ setBusy(true);streamEl=addBubble('assistant',null);chat.ctrl=new AbortController();
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:chat.mode,messages:history()}),signal:chat.ctrl.signal});
+  if(r.status===429){streamEl.textContent='MEMO ขอพักหายใจสักครู่ ลองส่งใหม่ในอีกไม่กี่นาทีนะ ระหว่างนี้ถ้าต้องการคนคุยด่วน โทร 1323 ได้เลย';return}
+  if(!r.ok)throw new Error('http '+r.status);
+  const data=await r.json();
+  for(const c of Array.isArray(data.cards)?data.cards.slice(0,4):[]){const f=c&&CARDS[c.name];if(f)try{f(c.input)}catch(e){}}
+  const t=String(data.text||'').trim();streamEl.textContent=t||'…';if(t)chat.msgs.push({role:'assistant',content:t});
+ }catch(e){if(e&&e.name==='AbortError'){streamEl.textContent='(หยุดแล้ว)'}else{streamEl.textContent='ขอโทษนะ ตอนนี้ MEMO ตอบไม่ได้ ลองส่งใหม่อีกครั้ง ถ้ารู้สึกไม่ปลอดภัย โทร 1323 ได้ตลอด 24 ชั่วโมง'}}
+ finally{setBusy(false);streamEl=null;chat.ctrl=null}}
+$('#composer').addEventListener('submit',e=>{e.preventDefault();if(chat.busy){chat.ctrl&&chat.ctrl.abort();return}send($('#msg').value)});
+$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#composer').requestSubmit()}});
+$('#msg').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'});
+$$('.seg button').forEach(b=>b.onclick=()=>{if(b.dataset.mode!==chat.mode)setMode(b.dataset.mode,true)});
+$('#clearchat').onclick=()=>resetChat();
+
+// ---------- CHECK: questionnaires ----------
+const O4=['ไม่มีเลย','มีบางวัน','มีมากกว่าครึ่งของวัน','เกือบทุกวัน'];
+const FUNC={key:'func',q:'อาการที่ตอบมา ทำให้การทำงาน การเรียน การดูแลบ้าน หรือการเข้ากับคนอื่นยากขึ้นแค่ไหน',opts:['ไม่ยากเลย','ยากบ้าง','ยากมาก','ยากที่สุด']};
+const TESTS={
+ phq9:{name:'PHQ-9',title:'ภาวะซึมเศร้า',desc:'แบบคัดกรองภาวะซึมเศร้ามาตรฐานสากล 9 ข้อ ข้อคำถามตรงกับอาการหลักของโรคซึมเศร้าใน DSM-5-TR',color:'var(--sky-400)',stem:'ในช่วง 2 สัปดาห์ที่ผ่านมา เธอมีอาการต่อไปนี้บ่อยแค่ไหน',opts:O4,max:27,
+  items:['เบื่อ ไม่ค่อยสนใจ หรือไม่เพลิดเพลินเวลาทำสิ่งต่าง ๆ','รู้สึกหดหู่ เศร้า หรือหมดหวัง','หลับยาก หลับ ๆ ตื่น ๆ หรือนอนมากเกินไป','รู้สึกเหนื่อยง่าย หรือไม่ค่อยมีแรง','เบื่ออาหาร หรือกินมากเกินไป','รู้สึกไม่ดีกับตัวเอง คิดว่าตัวเองล้มเหลว หรือทำให้ตัวเองหรือครอบครัวผิดหวัง','มีสมาธิน้อยลง เช่น เวลาอ่านหนังสือ ดูทีวี หรือทำงาน','พูดหรือทำอะไรช้าลงจนคนอื่นสังเกตได้ หรือตรงข้าม คือกระสับกระส่ายอยู่ไม่สุขกว่าปกติ','คิดว่าถ้าตายไปเสียจะดีกว่า หรือคิดจะทำร้ายตัวเองด้วยวิธีใดก็ตาม'],
+  extras:[FUNC],bands:[[0,4,'น้อยมากหรือไม่มี','ok'],[5,9,'เล็กน้อย','mild'],[10,14,'ปานกลาง','mod'],[15,19,'ค่อนข้างรุนแรง','high'],[20,27,'รุนแรง','severe']]},
+ gad7:{name:'GAD-7',title:'ความวิตกกังวล',desc:'แบบคัดกรองโรควิตกกังวลมาตรฐานสากล 7 ข้อ ใช้คัดกรองโรควิตกกังวลทั่วไปตามแนว DSM-5-TR',color:'var(--blush-400)',stem:'ในช่วง 2 สัปดาห์ที่ผ่านมา เธอมีอาการต่อไปนี้บ่อยแค่ไหน',opts:O4,max:21,
+  items:['รู้สึกตึงเครียด วิตกกังวล หรือกระวนกระวายใจ','หยุดหรือควบคุมความกังวลไม่ได้','กังวลมากเกินไปในเรื่องต่าง ๆ','ผ่อนคลายได้ยาก','กระสับกระส่ายจนนั่งนิ่ง ๆ ไม่ได้','หงุดหงิดหรือรำคาญใจง่าย','รู้สึกกลัว เหมือนว่าจะมีเรื่องแย่ ๆ เกิดขึ้น'],
+  extras:[{key:'dur',q:'ความกังวลแบบนี้เป็นมานานแค่ไหนแล้ว',opts:['น้อยกว่า 1 เดือน','1–6 เดือน','มากกว่า 6 เดือน']},FUNC],bands:[[0,4,'น้อยมากหรือไม่มี','ok'],[5,9,'เล็กน้อย','mild'],[10,14,'ปานกลาง','mod'],[15,21,'รุนแรง','severe']]},
+ st5:{name:'ST-5',title:'ความเครียด',desc:'แบบประเมินความเครียด 5 ข้อ ของกรมสุขภาพจิต ใช้ง่ายและเร็ว',color:'var(--sky-200)',stem:'ในช่วง 2–4 สัปดาห์ที่ผ่านมา เธอมีอาการต่อไปนี้มากน้อยแค่ไหน',opts:['เป็นน้อยมากหรือแทบไม่มี','เป็นบางครั้ง','เป็นบ่อยครั้ง','เป็นประจำ'],max:15,
+  items:['มีปัญหาการนอน นอนไม่หลับหรือนอนมาก','มีสมาธิน้อยลง','หงุดหงิด กระวนกระวาย ว้าวุ่นใจ','รู้สึกเบื่อ เซ็ง','ไม่อยากพบปะผู้คน'],
+  extras:[],bands:[[0,4,'น้อย','ok'],[5,7,'ปานกลาง','mild'],[8,9,'มาก','mod'],[10,15,'มากที่สุด','severe']]}};
+const ADVICE={ok:'ดูแลตัวเองแบบที่ทำอยู่ต่อไป นอนให้พอ ขยับร่างกาย และกลับมาเช็กใหม่ได้ทุก 2 สัปดาห์',mild:'ลองดูแลตัวเองเพิ่มขึ้น เช่น จัดเวลาพัก นอนให้เป็นเวลา ออกกำลังกายเบา ๆ และคุยกับคนที่ไว้ใจ ถ้า 2 สัปดาห์แล้วยังไม่ดีขึ้น ควรปรึกษาผู้เชี่ยวชาญ',mod:'แนะนำให้ปรึกษาจิตแพทย์ นักจิตวิทยา หรือโทรสายด่วน 1323 เพื่อรับการประเมินเพิ่มเติม ใช้สิทธิบัตรทองที่โรงพยาบาลใกล้บ้านได้',high:'ควรพบจิตแพทย์หรือแพทย์ภายในสัปดาห์นี้ อาการระดับนี้รักษาได้และดีขึ้นได้ โทร 1323 เพื่อขอคำแนะนำได้ทันที',severe:'ควรพบจิตแพทย์โดยเร็วที่สุด อาการระดับนี้ควรได้รับการดูแลจากผู้เชี่ยวชาญ ระหว่างนี้โทร 1323 ได้ตลอด 24 ชั่วโมง'};
+function interpret(id,ans,ex){const s=ans.reduce((a,b)=>a+b,0),t=TESTS[id],band=t.bands.find(b=>s>=b[0]&&s<=b[1]);let dsm='',crisis=false;
+ const fn=ex.func!=null?FUNC.opts[ex.func]:null;
+ if(id==='phq9'){crisis=ans[8]>0;const n=ans.slice(0,8).filter(v=>v>=2).length+(ans[8]>=1?1:0),core=ans[0]>=2||ans[1]>=2;
+  if(n>=5&&core)dsm=`เธอตอบว่ามีอาการ ${n} จาก 9 ข้อในระดับ “มากกว่าครึ่งของวัน” ขึ้นไป โดยมีอารมณ์เศร้าหรือความสนใจลดลงร่วมด้วย รูปแบบนี้<b>อาจสอดคล้องกับภาวะซึมเศร้าชนิดรุนแรง (Major Depressive Episode)</b> ในกลุ่ม Depressive Disorders ของ DSM-5-TR ซึ่งต้องมีอย่างน้อย 5 อาการต่อเนื่อง 2 สัปดาห์ขึ้นไป`;
+  else if(n>=2&&core)dsm=`พบอาการซึมเศร้าบางส่วน (${n} ข้อในระดับบ่อย) ซึ่ง<b>อาจเกี่ยวข้องกับกลุ่ม Depressive Disorders</b> ในรูปแบบที่ไม่ครบเกณฑ์ภาวะซึมเศร้าชนิดรุนแรง หรือภาวะปรับตัวผิดปกติหลังเจอเรื่องเครียด`;
+  else dsm='ยังไม่พบรูปแบบอาการที่สอดคล้องกับเกณฑ์กลุ่มโรคซึมเศร้าใน DSM-5-TR';
+  dsm+='<br><br>การวินิจฉัยจริง ผู้เชี่ยวชาญจะดูว่าอาการทำให้ชีวิตประจำวันลำบากหรือไม่ ไม่ได้เกิดจากยา สารเสพติด หรือโรคทางกาย (เช่น ไทรอยด์) และเคยมีช่วงอารมณ์ดีหรือพลังเยอะผิดปกติหรือไม่ ซึ่งจะชี้ไปทางกลุ่มไบโพลาร์แทน'}
+ if(id==='gad7'){const long=ex.dur===2;
+  if(s>=10&&long)dsm='คะแนนระดับนี้ร่วมกับความกังวลที่เป็นมานานกว่า 6 เดือน <b>อาจสอดคล้องกับโรควิตกกังวลทั่วไป (Generalized Anxiety Disorder)</b> ในกลุ่ม Anxiety Disorders ของ DSM-5-TR ซึ่งมีลักษณะกังวลมากเกินเหตุในหลายเรื่อง ควบคุมได้ยาก และมีอาการร่วม เช่น อ่อนเพลีย สมาธิไม่ดี กล้ามเนื้อตึง นอนไม่หลับ';
+  else if(s>=10)dsm='ความวิตกกังวลอยู่ในระดับที่ควรได้รับการประเมิน แต่ยังเป็นมาไม่ถึง 6 เดือน <b>อาจเกี่ยวข้องกับภาวะปรับตัวผิดปกติ (Adjustment Disorder)</b> หรือโรควิตกกังวลชนิดอื่นในกลุ่ม Anxiety Disorders เช่น โรคแพนิก หรือโรคกลัวการเข้าสังคม ผู้เชี่ยวชาญจะช่วยแยกได้';
+  else if(s>=5)dsm='มีความวิตกกังวลอยู่บ้าง แต่ยังไม่ถึงระดับที่สอดคล้องกับเกณฑ์กลุ่มโรควิตกกังวลใน DSM-5-TR';
+  else dsm='ยังไม่พบรูปแบบอาการที่สอดคล้องกับเกณฑ์กลุ่มโรควิตกกังวลใน DSM-5-TR'}
+ if(id==='st5'){dsm=s>=8?'ความเครียดไม่ใช่โรคในตัวเอง แต่ความเครียดสูงต่อเนื่องที่เกิดหลังเหตุการณ์ใดเหตุการณ์หนึ่งและกระทบชีวิตประจำวัน <b>อาจเกี่ยวข้องกับกลุ่ม Trauma- and Stressor-Related Disorders</b> เช่น ภาวะปรับตัวผิดปกติ แนะนำทำ PHQ-9 และ GAD-7 ต่อเพื่อดูภาพรวม':'ความเครียดระดับนี้พบได้ในชีวิตประจำวัน ยังไม่บ่งชี้กลุ่มโรคใดใน DSM-5-TR'}
+ if(fn&&ex.func>=2)dsm+=`<br><br>เธอบอกว่าอาการทำให้ชีวิตประจำวัน “${fn}” ซึ่งเป็นเหตุผลสำคัญที่ควรคุยกับผู้เชี่ยวชาญ`;
+ return {s,band,dsm,crisis}}
+let run=null;
+function renderCheckHome(){run=null;const H=LS.get('results',[]);
+ $('#v-check').innerHTML=`<div><h2>แบบประเมิน</h2><p class="muted">แบบคัดกรองมาตรฐาน ใช้เวลาไม่เกิน 3 นาที ผลเก็บไว้ในเครื่องนี้เท่านั้น</p></div>
+ <div class="tests">${Object.entries(TESTS).map(([k,t])=>`<button class="test" data-t="${k}"><span class="tag" style="background:${t.color}">${t.name}</span><div><b style="font-family:var(--display);font-weight:500;font-size:18px">${t.title}</b><span class="small muted">${t.desc}</span><span class="small" style="color:var(--sky-700)">${t.items.length} ข้อ · ประมาณ ${Math.max(1,Math.round(t.items.length/3))} นาที</span></div></button>`).join('')}</div>
+ <div class="dsm small"><b>ผลที่ได้คือ “การคัดกรอง” ไม่ใช่ “การวินิจฉัย”</b> — แบบประเมินบอกได้ว่าอาการอาจสอดคล้องกับกลุ่มโรคใดตามเกณฑ์ DSM-5-TR และควรพบผู้เชี่ยวชาญเมื่อไร ส่วนการวินิจฉัยต้องทำโดยจิตแพทย์หรือนักจิตวิทยาคลินิก</div>
+ <div class="card"><div class="sechead"><h3>ประวัติของฉัน</h3>${H.length?'<button class="act" id="clrhist">ล้างประวัติ</button>':''}</div><div class="hist" style="margin-top:8px">${H.length?H.slice(0,12).map(r=>`<div><span>${esc(r.name)} · ${new Date(r.at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}</span><span><b>${r.s}</b>/${r.max} <span class="levelpill ${esc(r.lv)}" style="font-size:13px;padding:2px 10px">${esc(r.level)}</span></span></div>`).join(''):'<p class="small muted">ยังไม่มีผลประเมิน ลองเริ่มจากแบบที่ตรงกับความรู้สึกตอนนี้ที่สุด</p>'}</div></div>`;
+ $$('#v-check .test').forEach(b=>b.onclick=()=>startTest(b.dataset.t));
+ const c=$('#clrhist');if(c)c.onclick=()=>{LS.del('results');renderCheckHome()}}
+function startTest(id){run={id,i:0,ans:[],ex:{}};renderQ()}
+function renderQ(){const t=TESTS[run.id],n=t.items.length+t.extras.length,i=run.i;
+ const isEx=i>=t.items.length,ex=isEx?t.extras[i-t.items.length]:null,opts=isEx?ex.opts:t.opts,cur=isEx?run.ex[ex.key]:run.ans[i];
+ $('#v-check').innerHTML=`<div class="row" style="justify-content:space-between"><button class="act" id="qback">${icon('back')}${i?'ข้อก่อนหน้า':'กลับ'}</button><span class="small muted">${t.name} · ข้อ ${i+1}/${n}</span></div>
+ <div class="prog"><i style="width:${i/n*100}%"></i></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:18px"><p class="small muted">${isEx?'คำถามเพิ่มเติม (ไม่คิดคะแนน)':t.stem}</p><p class="qtext">${isEx?ex.q:t.items[i]}</p>
+ <div class="opts" role="group">${opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-pressed="${cur===k}"><span class="dot"></span>${o}</button>`).join('')}</div></div>
+ ${run.id==='phq9'&&i===8?'<p class="small muted">ข้อนี้สำคัญ ตอบตามจริงได้เลย ถ้าตอบว่ามี เราจะแสดงช่องทางที่ช่วยเธอได้ทันที</p>':''}`;
+ $('#qback').onclick=()=>{if(i===0)renderCheckHome();else{run.i--;renderQ()}};
+ $$('#v-check .opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(isEx)run.ex[ex.key]=k;else run.ans[i]=k;
+  $$('#v-check .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  setTimeout(()=>{if(!run)return;if(run.i<n-1){run.i++;renderQ()}else finishTest()},220)});
+ const first=$('#v-check .opt[aria-pressed=true]')||$('#v-check .opt');first&&first.focus({preventScroll:true})}
+function finishTest(){const t=TESTS[run.id],r=interpret(run.id,run.ans,run.ex),[lo,hi,level,lv]=r.band;
+ const H=LS.get('results',[]);H.unshift({id:run.id,name:t.name,s:r.s,max:t.max,level,lv,at:Date.now()});LS.set('results',H.slice(0,50));
+ const seg=t.bands.map(b=>`<span class="lv-${b[3]}" style="flex:${b[1]-b[0]+1}"></span>`).join('');
+ const ctx=`เราเพิ่งทำแบบประเมิน ${t.name} (${t.title}) ได้ ${r.s} จาก ${t.max} คะแนน ระดับ${level} อยากคุยเรื่องผลนี้`;
+ $('#v-check').innerHTML=`<div class="row"><button class="act" id="rhome">${icon('back')}แบบประเมินทั้งหมด</button></div>
+ ${r.crisis?`<div class="inl crisis"><h3>เราเป็นห่วงเธอนะ</h3><p>เธอตอบว่ามีความคิดเรื่องความตายหรือการทำร้ายตัวเอง ขอบคุณที่ตอบตามจริง เรื่องนี้สำคัญและเธอไม่ต้องรับมือคนเดียว ลองคุยกับผู้เชี่ยวชาญตอนนี้เลยนะ</p>${linesHTML()}</div>`:''}
+ <div class="card" style="display:flex;flex-direction:column;gap:14px"><p class="small muted">${t.name} · ${t.title}</p>
+  <div class="score"><b>${r.s}</b><span class="muted">/ ${t.max} คะแนน</span></div>
+  <div><div class="meter">${seg}<i class="mk" style="left:${r.s/t.max*100}%"></i></div><div class="row small muted" style="justify-content:space-between"><span>0</span><span>${t.max}</span></div></div>
+  <div><span class="levelpill ${lv}">ระดับ${level}</span></div>
+  <p>${ADVICE[lv]}</p></div>
+ <div class="dsm"><h3 style="font-size:17px;margin-bottom:6px">เทียบกับเกณฑ์ DSM-5-TR</h3><p>${r.dsm}</p></div>
+ <div class="row"><button class="btn" id="rchat">${icon('chat')}คุยกับ MEMO เรื่องผลนี้</button><button class="btn ghost" id="rother">ทำแบบประเมินอื่น</button></div>
+ <p class="small muted">แบบประเมินนี้ใช้เพื่อคัดกรองเบื้องต้นเท่านั้น ข้อคำถามแปลเป็นภาษาไทยสำหรับแอป ก่อนใช้ในบริการจริงควรเทียบกับฉบับภาษาไทยที่ผ่านการตรวจสอบความถูกต้องแล้ว</p>`;
+ $('#rhome').onclick=$('#rother').onclick=renderCheckHome;
+ $('#rchat').onclick=()=>{location.hash='chat';setMode('screen',true);const m=$('#msg');m.value=ctx;m.focus()};
+ window.scrollTo(0,0)}
+
+// ---------- COMMUNITY (Supabase) ----------
+const TOPICS=['ทั่วไป','ความเครียด','ความรัก','งาน/การเรียน','ครอบครัว','ชื่นชมตัวเอง'];
+const AV=['#bfddf3','#f7ccda','#fbf1e2','#e3f0fa','#fce8ee','#8ec1e8','#efa3bc'];
+const avc=a=>AV[hash(a||'?')%AV.length];
+const ini=a=>(Array.from(String(a||'?').trim()).find(c=>/[ก-ฮA-Za-z0-9]/.test(c))||'?');
+function randAlias(){const n=['ก้อนเมฆ','ดาวดวงน้อย','แมวส้ม','ต้นกล้า','นกฮูก','ผีเสื้อ','หมีขาว','ดอกเดซี่','พระจันทร์','ทะเลใส','ใบไม้','กระต่าย'],a=['สีฟ้า','ใจดี','ขี้อาย','ยิ้มเก่ง','ตัวน้อย','อบอุ่น','เงียบ ๆ','สีชมพู','นุ่มนิ่ม'];return n[Math.random()*n.length|0]+a[Math.random()*a.length|0]}
+let alias=LS.get('alias',null);if(!alias){alias=randAlias();LS.set('alias',alias)}
+const C={started:false,sb:null,uid:null,canWrite:false,isMod:false,posts:[],comments:[],hugs:[],reports:[],filter:'ทั้งหมด',topic:'ทั่วไป',open:new Set(),drafts:{},pending:false,delArm:null,timers:{}};
+function renderAlias(){$('#myalias').textContent=alias;$('#myav').textContent=ini(alias);$('#myav').style.background=avc(alias)}
+$('#editalias').onclick=()=>{$('#aliasedit').classList.toggle('hide');$('#aliasinput').value=alias;$('#aliasinput').focus()};
+$('#aliassave').onclick=()=>{const v=$('#aliasinput').value.trim().slice(0,24);if(v.length<2){toast('นามแฝงควรยาวอย่างน้อย 2 ตัวอักษร');return}alias=v;LS.set('alias',v);renderAlias();$('#aliasedit').classList.add('hide');toast('เปลี่ยนนามแฝงแล้ว (มีผลกับโพสต์ใหม่)')};
+function renderTopics(){$('#ptopics').innerHTML=TOPICS.map(t=>`<button type="button" class="chip" aria-pressed="${t===C.topic}">${t}</button>`).join('');
+ $$('#ptopics .chip').forEach(b=>b.onclick=()=>{C.topic=b.textContent;renderTopics()});
+ $('#filters').innerHTML=['ทั้งหมด',...TOPICS].map(t=>`<button type="button" class="chip" aria-pressed="${t===C.filter}">${t}</button>`).join('');
+ $$('#filters .chip').forEach(b=>b.onclick=()=>{C.filter=b.textContent;renderTopics();renderFeed()})}
+$('#ptext').addEventListener('input',e=>$('#pcount').textContent=e.target.value.length+'/1000');
+function status(t,warn){const s=$('#cstatus');if(!t){s.classList.add('hide');return}s.textContent=t;s.classList.toggle('warn',!!warn);s.classList.remove('hide')}
+const ts=v=>Date.parse(v)||Date.now();
+const LOAD={
+ posts:async()=>{const {data,error}=await C.sb.from('posts').select('id,text,topic,alias,author_id,created_at').order('created_at',{ascending:false}).limit(150);if(error)throw error;C.posts=data.map(r=>({id:r.id,text:r.text,topic:r.topic,alias:r.alias,authorId:r.author_id,createdAt:ts(r.created_at)}))},
+ comments:async()=>{const {data,error}=await C.sb.from('comments').select('id,post_id,text,alias,author_id,created_at').order('created_at',{ascending:true}).limit(800);if(error)throw error;C.comments=data.map(r=>({id:r.id,postId:r.post_id,text:r.text,alias:r.alias,authorId:r.author_id,createdAt:ts(r.created_at)}))},
+ hugs:async()=>{const {data,error}=await C.sb.from('hugs').select('post_id,user_id').limit(5000);if(error)throw error;C.hugs=data.map(r=>({postId:r.post_id,uid:r.user_id}))},
+ reports:async()=>{const {data,error}=await C.sb.from('reports').select('post_id,user_id').limit(5000);if(error)throw error;C.reports=data.map(r=>({postId:r.post_id,uid:r.user_id}))}};
+async function refresh(...which){if(!C.sb)return;await Promise.all((which.length?which:Object.keys(LOAD)).map(k=>LOAD[k]()));renderFeed()}
+function soon(k){clearTimeout(C.timers[k]);C.timers[k]=setTimeout(()=>refresh(k).catch(()=>{}),300)}
+const ok=({error})=>{if(error)throw error};
+const api={
+ async addPost(p){ok(await C.sb.from('posts').insert({text:p.text,topic:p.topic,alias:p.alias}));await refresh('posts')},
+ async delPost(id){ok(await C.sb.from('posts').delete().eq('id',id));await refresh()},
+ async addComment(c){ok(await C.sb.from('comments').insert({post_id:c.postId,text:c.text,alias:c.alias}));await refresh('comments')},
+ async delComment(id){ok(await C.sb.from('comments').delete().eq('id',id));await refresh('comments')},
+ async hug(postId,on){ok(on?await C.sb.from('hugs').insert({post_id:postId}):await C.sb.from('hugs').delete().eq('post_id',postId).eq('user_id',C.uid));await refresh('hugs')},
+ async report(postId){ok(await C.sb.from('reports').insert({post_id:postId}));await refresh('reports')}};
+async function guard(fn,okMsg){try{await fn();okMsg&&toast(okMsg)}catch(e){const code=e&&e.code,msg=String(e&&e.message||'');
+ if(code==='23505'){await refresh().catch(()=>{});return}
+ if(msg.includes('rate_limited'))toast('ส่งเร็วไปนิด พักสักครู่แล้วลองใหม่นะ');
+ else if(code==='42501'){toast('ยังโพสต์ไม่ได้ ลองรีเฟรชหน้าอีกครั้ง')}
+ else if(code==='23514')toast('ข้อความยาวหรือสั้นเกินไป');
+ else toast('ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง')}}
+function applyWrite(){$('#postform').classList.toggle('hide',!C.canWrite)}
+async function initCommunity(){if(C.started)return;C.started=true;renderAlias();renderTopics();applyWrite();
+ const fail=()=>{status('ยังเชื่อมต่อชุมชนไม่ได้ ลองรีเฟรชหน้า หรือกลับมาใหม่อีกสักครู่',true);$('#feed').innerHTML='';C.started=false};
+ try{
+  if(!window.supabase)throw new Error('supabase library not loaded');
+  const cfg=await (await fetch('/api/config')).json();
+  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey)throw new Error('missing config');
+  C.sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  let {data:{session}}=await C.sb.auth.getSession();
+  if(!session){const r=await C.sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  C.uid=session.user.id;C.canWrite=true;applyWrite();status('');
+  await refresh();
+  const ch=C.sb.channel('memo-feed');
+  for(const t of Object.keys(LOAD))ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>soon(t));
+  ch.subscribe();
+  setInterval(()=>{if(!document.hidden&&location.hash==='#community')refresh().catch(()=>{})},45000);
+ }catch(e){console.error('community',e);fail()}}
+function renderFeed(){
+ const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#feed')&&ae.tagName==='INPUT'){C.pending=true;return}C.pending=false;
+ const posts=C.posts.filter(p=>p&&typeof p.text==='string'&&(C.filter==='ทั้งหมด'||p.topic===C.filter));
+ if(!posts.length){$('#feed').innerHTML=`<div class="empty-state"><p style="font-family:var(--display);font-size:18px;color:var(--ink)">${C.posts.length?'ยังไม่มีโพสต์ในหัวข้อนี้':'ยังไม่มีใครโพสต์เลย'}</p><p class="small">เริ่มเป็นคนแรกที่แบ่งปัน หรือชื่นชมตัวเองสักเรื่องก็ได้</p></div>`;return}
+ const byPost=(arr)=>arr.reduce((m,x)=>{(m[x.postId]=m[x.postId]||[]).push(x);return m},{});
+ const H=byPost(C.hugs),R=byPost(C.reports),CM=byPost(C.comments);
+ $('#feed').innerHTML=posts.map(p=>{const hugs=H[p.id]||[],reps=R[p.id]||[],cms=CM[p.id]||[],mine=p.authorId===C.uid,hugged=hugs.some(h=>h.uid===C.uid),repd=reps.some(r=>r.uid===C.uid);
+  const hidden=reps.length>=3&&!mine&&!C.isMod,open=C.open.has(p.id);
+  if(hidden)return `<article class="card post"><p class="hidden-post">โพสต์นี้ถูกซ่อนชั่วคราวเพื่อความปลอดภัยของชุมชน</p></article>`;
+  return `<article class="card post" data-id="${esc(p.id)}"><header><span class="av" style="background:${avc(p.alias)}">${esc(ini(p.alias))}</span><div><b>${esc(String(p.alias||'ผู้ใช้นิรนาม').slice(0,24))}${mine?' <span class="small muted">(ฉัน)</span>':''}</b><span class="small muted">${esc(ago(+p.createdAt||Date.now()))} · ${esc(String(p.topic||'ทั่วไป').slice(0,20))}${C.isMod&&reps.length?` · <span style="color:var(--alert-700)">ถูกรายงาน ${reps.length} ครั้ง</span>`:''}</span></div></header>
+  <p class="ptext">${esc(String(p.text).slice(0,1000))}</p>
+  <div class="pact"><button class="act" data-a="hug" aria-pressed="${hugged}" ${C.canWrite?'':'disabled'}>${icon('heart')}กอด${hugs.length?' '+hugs.length:''}</button><button class="act" data-a="cmt" aria-expanded="${open}">${icon('cmt')}ความคิดเห็น${cms.length?' '+cms.length:''}</button>
+  ${mine||C.isMod?`<button class="act warn end" data-a="del">${icon('trash')}${C.delArm===p.id?'ยืนยันลบ':'ลบ'}</button>`:`<button class="act end" data-a="rep" ${repd||!C.canWrite?'disabled':''}>${icon('flag')}${repd?'รายงานแล้ว':'รายงาน'}</button>`}</div>
+  ${open?`<div class="cmts">${cms.map(c=>`<div class="cmt"><span class="av" style="background:${avc(c.alias)}">${esc(ini(c.alias))}</span><div style="flex:1"><span class="small"><b>${esc(String(c.alias||'').slice(0,24))}</b> <span class="muted">${esc(ago(+c.createdAt||Date.now()))}</span></span><p>${esc(String(c.text||'').slice(0,500))}</p></div>${c.authorId===C.uid||C.isMod?`<button class="iconbtn" data-dc="${esc(c.id)}" aria-label="ลบความคิดเห็น">${icon('trash')}</button>`:''}</div>`).join('')||'<p class="small muted">ยังไม่มีความคิดเห็น ส่งกำลังใจเป็นคนแรกได้เลย</p>'}
+  ${C.canWrite?`<form class="cmtform" data-cf="${esc(p.id)}"><input type="text" maxlength="500" placeholder="ส่งกำลังใจด้วยถ้อยคำอ่อนโยน…" aria-label="เขียนความคิดเห็น" value="${esc(C.drafts[p.id]||'')}"><button class="send" aria-label="ส่งความคิดเห็น">${icon('send')}</button></form>`:''}</div>`:''}</article>`}).join('');
+ $$('#feed .post[data-id]').forEach(el=>{const id=el.dataset.id;
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+   if(a==='cmt'){C.open.has(id)?C.open.delete(id):C.open.add(id);renderFeed();const i=$(`#feed [data-cf="${CSS.escape(id)}"] input`);i&&i.focus()}
+   if(a==='hug'){guard(()=>api.hug(id,b.getAttribute('aria-pressed')!=='true'))}
+   if(a==='rep'){guard(()=>api.report(id),'ขอบคุณที่ช่วยดูแลชุมชนนะ')}
+   if(a==='del'){if(C.delArm===id){C.delArm=null;guard(()=>api.delPost(id),'ลบโพสต์แล้ว')}else{C.delArm=id;renderFeed();setTimeout(()=>{if(C.delArm===id){C.delArm=null;renderFeed()}},4000)}}});
+  el.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>guard(()=>api.delComment(b.dataset.dc),'ลบความคิดเห็นแล้ว'));
+  const f=el.querySelector('form[data-cf]');if(f){const inp=f.querySelector('input');inp.oninput=()=>C.drafts[id]=inp.value;inp.onblur=()=>{if(C.pending)setTimeout(renderFeed,150)};
+   f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(t.length<1)return;if(RISK.test(t))crisisSheet();
+    inp.blur();delete C.drafts[id];guard(()=>api.addComment({postId:id,text:t.slice(0,500),alias,authorId:C.uid,createdAt:Date.now()}))}}})}
+$('#postform').addEventListener('submit',e=>{e.preventDefault();const t=$('#ptext').value.trim();
+ if(t.length<3){toast('เขียนอีกนิดนะ อย่างน้อย 3 ตัวอักษร');return}
+ const doPost=()=>guard(async()=>{await api.addPost({text:t.slice(0,1000),topic:C.topic,alias,authorId:C.uid,createdAt:Date.now()});$('#ptext').value='';$('#pcount').textContent='0/1000'},'โพสต์แล้ว ขอบคุณที่แบ่งปันนะ');
+ if(RISK.test(t)){crisisSheet(`<button class="btn" data-go>โพสต์ต่อ</button><a class="btn soft" href="#chat" data-talk>คุยกับ MEMO</a>`);const s=$('#sheet');s.querySelector('[data-go]').onclick=()=>{closeSheet();doPost()};s.querySelector('[data-talk]').onclick=()=>{closeSheet();setMode('listen',true)};return}
+ doPost()});
+
+// ---------- HELP: breathing ----------
+const PH=[['หายใจเข้า',4000,1],['กลั้นไว้',4000,1],['หายใจออก',6000,.62],['พัก',2000,.62]];
+let br=null;
+function breathe(on){const orb=$('#orb'),btn=$('#orbbtn');
+ if(!on){clearTimeout(br&&br.t);br=null;orb.style.transitionDuration='800ms';orb.style.transform='scale(.62)';$('#orbtxt').textContent='พร้อมไหม';$('#orbcount').textContent='พักได้ตามสบาย กลับมาเมื่อไหร่ก็ได้';btn.innerHTML=icon('wind')+'เริ่มหายใจ';return}
+ br={i:0,c:0};btn.innerHTML=icon('stop')+'หยุด';
+ const step=()=>{if(!br)return;const [txt,ms,sc]=PH[br.i];orb.style.transitionDuration=ms+'ms';orb.style.transform=`scale(${sc})`;$('#orbtxt').textContent=txt;$('#orbcount').textContent=`รอบที่ ${br.c+1}`;
+  br.t=setTimeout(()=>{if(!br)return;br.i=(br.i+1)%PH.length;if(br.i===0)br.c++;if(br.c>=6){breathe(false);$('#orbcount').textContent='ครบ 6 รอบแล้ว เก่งมากเลย';return}step()},ms)};step()}
+$('#orbbtn').onclick=()=>breathe(!br);
+$('#wipe').onclick=()=>openSheet(`<h3>ลบข้อมูลในเครื่องนี้?</h3><p>อารมณ์ประจำวัน คำคมที่เก็บไว้ ประวัติแบบประเมิน และนามแฝงจะถูกลบจากเบราว์เซอร์นี้ (โพสต์ในชุมชนไม่ถูกลบ)</p><div class="row"><button class="btn pink" data-y>ลบข้อมูล</button><button class="btn ghost" data-n>ยกเลิก</button></div>`,s=>{s.querySelector('[data-n]').onclick=closeSheet;s.querySelector('[data-y]').onclick=()=>{['daily','favs','moods','results','alias','onboarded'].forEach(k=>LS.del(k));closeSheet();location.reload()}});
+
+// ---------- onboarding ----------
+function onboard(){if(LS.get('onboarded',false))return;$('#sheet').dataset.locked='1';
+ openSheet(`<h2>ยินดีต้อนรับสู่ MEMO</h2><p>พื้นที่เล็ก ๆ ไว้ดูแลใจตัวเองทุกวัน <span class="small muted">· โครงงานเพื่อการศึกษา</span></p><ul><li>เปิดไพ่คำคมให้กำลังใจวันละใบ และเช็กอินอารมณ์</li><li>คุยกับ MEMO เพื่อระบาย หรือคัดกรองอาการเบื้องต้นตามแนว DSM-5-TR</li><li>แบ่งปันกับชุมชนด้วยนามแฝง</li></ul><div class="dsm small"><b>MEMO ไม่ใช่แพทย์และไม่วินิจฉัยโรค</b> ถ้ารู้สึกไม่ปลอดภัย โทร 1323 (ฟรี 24 ชม.) หรือ 1669 ได้ทันที</div><label class="small" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="consent" style="width:22px;height:22px;flex:none;margin-top:2px">ฉันอ่าน<a href="/privacy.html" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a>แล้ว และยินยอมให้ MEMO ประมวลผลข้อมูลสุขภาพจิตที่ฉันกรอกหรือพิมพ์ รวมถึงส่งข้อความแชทไปประมวลผลกับผู้ให้บริการ AI</label><button class="btn" data-ok disabled>เข้าใจแล้ว เริ่มใช้งาน</button>`,s=>{const b=s.querySelector('[data-ok]'),c=s.querySelector('#consent');c.onchange=()=>b.disabled=!c.checked;b.onclick=()=>{if(!c.checked)return;LS.set('onboarded',true);LS.set('consentAt',new Date().toISOString());delete $('#sheet').dataset.locked;closeSheet()}})}
+
+// ---------- start ----------
+renderHello();renderDeck();renderFavs();renderMood();renderCheckHome();setMode('listen',true);route();onboard();
+}
+</script>
+</body>
+</html>
